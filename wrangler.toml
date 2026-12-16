@@ -1,0 +1,6 @@
+name = "quotationmaker-room-ai"
+main = "worker/index.js"
+compatibility_date = "2026-12-15"
+
+[ai]
+binding = "AI"
