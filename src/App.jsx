@@ -80,8 +80,23 @@ export default function App() {
     setNumber(type === "invoice" ? "INV-001" : type === "receipt" ? "REC-001" : "EST-001");
   }
   function uploadImage(file, setter) {
-    if (!file) return;
-    if (!file.type.startsWith("image/")) return;
+    if (!file || !file.type.startsWith("image/")) return;
+    if (setter === setRoomPhoto && file.size > 8 * 1024 * 1024) {
+      setAiError("Please choose a room photo smaller than 8 MB.");
+      return;
+    }
+    if (setter === setRoomPhoto && "createImageBitmap" in window) {
+      createImageBitmap(file).then((bitmap) => {
+        const scale = Math.min(1, 512 / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        bitmap.close();
+        setter(canvas.toDataURL("image/jpeg", 0.86));
+      }).catch(() => setAiError("That photo could not be opened. Try a JPG, PNG, or WebP image."));
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => setter(reader.result);
     reader.readAsDataURL(file);
